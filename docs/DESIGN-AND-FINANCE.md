@@ -1,0 +1,9 @@
+# Frontend direction and finance behavior
+
+The supplied PDF is the visual reference: burgundy #782D40 navigation, muted rose #9B4A5C active states, ivory #FAF7F3 canvas, white #FFFFFF work surfaces, ink #332C2E text and pale #E8DDD7 dividers. Georgia is reserved for the boutique identity and page titles; Segoe UI handles forms and dense financial data. Numeric values use tabular figures.
+
+The primary screen leads with today's work and three service actions. Large forms open only when requested; records remain visible. Navigation stays in one place, with a searchable command dialog, current-page title, mobile drawer and keyboard focus. Every action has a named result, disabled pending state, clear error and saved-record destination. Empty reports explain the selected period. Errors can be retried. Destructive financial actions keep their existing explicit confirmation and linked history.
+
+Finance uses source-linked balanced debit/credit projections from saved business events, not a second editable copy of receipts. Billing, earned income and cash movement are shown separately. Refundable deposits are liabilities; customer payments are not booked again as sales. Service billing is deferred until handover/delivery or approved cancellation. Owner journals cover cash/bank transfers and initial owner-funded balances without changing customer, supplier or deposit balances. Reports use the configured boutique time zone, include both period endpoints, and export typed rupee values to genuine XLSX workbooks. Contribution is labelled before inventory cost and depreciation; it is not a statutory net-profit claim.
+
+Validation covers ledger balancing, opening/closing continuity, source reconciliation, deferred income, owner permissions, CSV safety, XLSX parsing, monthly/yearly controls, desktop/mobile navigation, keyboard dialogs and the full rental workflow. No claim of bug-free software or universal rendering performance replaces these checks.

@@ -1,0 +1,1 @@
+export { RentalsPage } from "./RentalWorkspace";

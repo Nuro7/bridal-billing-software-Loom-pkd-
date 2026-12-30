@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { useMutation,useQueryClient } from "@tanstack/react-query";
+import { apiFetch } from "../../lib/api";
+import { Dialog,Field,Notice } from "../../components/WorkflowUI";
+export function CareActions({dress,owner}:{dress:any;owner:boolean}){
+  const qc=useQueryClient();const [mode,setMode]=useState("");const [type,setType]=useState("repair");const [note,setNote]=useState("");const [ready,setReady]=useState("");
+  const save=useMutation({mutationFn:()=>apiFetch(`/api/rentals/pieces/${dress.id}/${mode==="retire"?"retire":"care/start"}`,{method:"POST",idempotencyKey:crypto.randomUUID(),body:JSON.stringify(mode==="retire"?{reason:note}:{careType:type,notes:note,expectedReadyAt:new Date(ready).toISOString()})}),onSuccess:()=>{setMode("");void qc.invalidateQueries();}});
+  if(dress.maintenanceState!=="available"||dress.isCurrentlyOut)return null;
+  return <><div className="flex gap-2"><button className="btn-secondary" onClick={()=>setMode("care")}>Send to cleaning / repair</button>{owner&&<button className="btn-danger" onClick={()=>setMode("retire")}>Retire dress</button>}</div>{mode&&<Dialog title={mode==="retire"?"Retire physical dress":"Start dress care"} onClose={()=>setMode("")}><form className="space-y-4" onSubmit={e=>{e.preventDefault();save.mutate();}}><Notice error={save.error}/>{mode==="care"&&<><Field label="Care type"><select value={type} onChange={e=>setType(e.target.value)}><option value="repair">Repair</option><option value="cleaning">Cleaning</option></select></Field><Field label="Expected completion"><input required type="datetime-local" value={ready} onChange={e=>setReady(e.target.value)}/></Field></>}<Field label={mode==="retire"?"Retirement reason":"Condition / care notes"}><textarea required minLength={2} value={note} onChange={e=>setNote(e.target.value)}/></Field>{mode==="retire"&&<p className="text-sm">Existing booking commitments must be resolved first. The dress history will remain available.</p>}<button className="btn" disabled={save.isPending}>Confirm {mode==="retire"?"retirement":"care task"}</button></form></Dialog>}</>;
+}

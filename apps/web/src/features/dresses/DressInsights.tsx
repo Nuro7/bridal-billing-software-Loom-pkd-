@@ -1,0 +1,24 @@
+import { useState } from "react";
+import { useMutation,useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { apiFetch,fmtDate,fmtDateTime,fmtINR } from "../../lib/api";
+import { Empty,Field,Notice,Panel,State } from "../../components/WorkflowUI";
+import { PeriodDressReport } from "../reports/PeriodDressReport";
+import { CareActions } from "./CareActions";
+
+export function DressInsights({data,owner}:{data:any;owner:boolean}){
+  const qc=useQueryClient();const [reason,setReason]=useState("");const [decision,setDecision]=useState("keep_monitoring");const [followUp,setFollowUp]=useState("");
+  const save=useMutation({mutationFn:()=>apiFetch(`/api/reports/dresses/${data.dress.id}/review-tasks`,{method:"POST",body:JSON.stringify({reason,decision,followUpDate:followUp||null})}),onSuccess:()=>{setReason("");void qc.invalidateQueries();}});
+  return <div className="space-y-5">
+    {data.dress.photoFileId&&<img src={`/api/files/${data.dress.photoFileId}`} alt={data.dress.productName} className="w-40 h-52 rounded-xl object-cover border border-stone-200"/>}
+    <PeriodDressReport pieceId={data.dress.id}/>
+    <CareActions dress={data.dress} owner={owner}/>
+    {data.inspections?.length>0&&<Panel title="Pickup and return inspections">{data.inspections.map((i:any)=><div key={i.id} className="border-t py-3 text-sm"><strong>{i.booking_number} · {i.inspection_type}</strong><p className="text-xs text-stone-500 mt-1">{fmtDateTime(i.inspected_at)}</p><p className="mt-1">{i.condition_summary}</p>{i.damage_notes&&<p>{i.damage_notes}</p>}<div className="flex flex-wrap gap-2 mt-2">{i.photo_file_ids?.map((id:string,n:number)=><a key={id} href={`/api/files/${id}`} target="_blank" rel="noreferrer" className="text-rose-700 underline">Inspection photo {n+1}</a>)}</div></div>)}</Panel>}
+    <Panel title="Alerts and readiness">{data.alerts?.filter((n:any)=>n.state==="active").map((n:any)=><div key={n.id} className="flex justify-between gap-3 border-t py-3 text-sm"><div><State value={n.severity}/><p className="mt-2">{n.summary_text}</p><p className="text-xs text-stone-500 mt-1">{fmtDateTime(n.due_at)}</p></div><Link className="btn-secondary self-start" to={n.source_link}>Open task</Link></div>)}{!data.alerts?.some((n:any)=>n.state==="active")&&<Empty>No unresolved dress alerts. Check the notification centre for scheduler health.</Empty>}</Panel>
+    {owner&&<Panel title="Owner review and next action" description="Record a decision based on usage, collections, care costs and upcoming bookings. Prices and stock stay under your control."><Notice error={save.error}/><form className="grid sm:grid-cols-3 gap-3" onSubmit={e=>{e.preventDefault();save.mutate();}}><Field label="Review reason"><input required minLength={2} placeholder="For example, refresh display after low usage" value={reason} onChange={e=>setReason(e.target.value)}/></Field><Field label="Owner decision"><select value={decision} onChange={e=>setDecision(e.target.value)}>{["promote","display_differently","reprice","repair","retire","keep_monitoring"].map(v=><option key={v} value={v}>{v.replaceAll("_"," ")}</option>)}</select></Field><Field label="Follow-up date"><input type="date" value={followUp} onChange={e=>setFollowUp(e.target.value)}/></Field><button className="btn" disabled={save.isPending}>Save owner review</button></form>
+      <ul className="mt-4 text-sm">{data.reviewTasks?.map((t:any)=><li key={t.id} className="border-t py-3"><strong>{t.reason}</strong><p className="text-stone-500 mt-1">{t.decision?.replaceAll("_"," ")??"Decision pending"} · Follow up {fmtDate(t.follow_up_date)}</p></li>)}</ul>
+    </Panel>}
+    {data.careRecords?.length>0&&<Panel title="Cleaning and repair history"><div className="overflow-x-auto"><table className="data-table"><thead><tr><th>Care</th><th>Started</th><th>Expected ready</th><th>Completed</th><th>State</th></tr></thead><tbody>{data.careRecords.map((c:any)=><tr key={c.id}><td>{c.care_type}</td><td>{fmtDateTime(c.started_at)}</td><td>{fmtDateTime(c.expected_ready_at)}</td><td>{fmtDateTime(c.completed_at)}</td><td><State value={c.state}/></td></tr>)}</tbody></table></div></Panel>}
+    <Panel title="Calculation basis"><p className="text-sm text-stone-600 leading-6">Usage counts actual handovers once. Rental fees billed here are for dresses actually handed over; scheduled booking charges are separate. Collections for future bookings: <strong>{fmtINR(data.dress.futureAdvanceCollectedPaise)}</strong>. Scheduled rental fees: <strong>{fmtINR(data.dress.futureBookingFeeBilledPaise)}</strong>. Deposits are held separately. Cost recovery uses eligible rental-fee collections and known dress costs; it is an operating measure, not accounting profit.</p>{data.dress.showIncompleteDataWarning&&<p className="notice notice-error mt-3">Cost information is incomplete. Review the acquisition and care records before relying on recovery totals.</p>}</Panel>
+  </div>;
+}

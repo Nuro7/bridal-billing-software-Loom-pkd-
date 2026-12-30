@@ -1,0 +1,25 @@
+{
+  "name": "boutique-os",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Single-boutique bridal billing, rental tracking, custom tailoring, dress cost analysis, and in-app notification system.",
+  "packageManager": "pnpm@10.4.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @boutique/api dev",
+    "dev:worker": "pnpm --filter @boutique/api dev:worker",
+    "dev:web": "pnpm --filter @boutique/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @boutique/api test",
+    "db:migrate": "pnpm --filter @boutique/api db:migrate",
+    "db:seed": "pnpm --filter @boutique/api db:seed",
+    "start": "node apps/api/dist/server.js",
+    "start:worker": "node apps/api/dist/worker.js",
+    "start:local": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Start-Boutique.ps1",
+    "test:integration": "pnpm --filter @boutique/api exec vitest run src/__tests__/integration.test.ts",
+    "db:verify-recovery": "pnpm --filter @boutique/api db:verify-recovery"
+  }
+}
